@@ -1,0 +1,84 @@
+//ESERCIZIO LISTE 11
+
+typedef struct node *link;
+
+typedef struct{
+    int val, occ;
+	link next;
+}node;
+
+typedef struct{
+    link head, tail;
+	int N;
+}list;
+
+void LISTinsert(list L, int posizione, int val){
+
+    node new;
+	link x, p;
+	
+	if(L->head == NULL){
+	    L->head = new;
+		L->tail = new;
+		new->val = val;
+		new->next = NULL;
+		L->N = 0;
+	}
+	
+	for(x=L->head, p=NULL; x!=NULL, x->val != val; x=x->next, p=x);
+	
+	if(x == L->head){
+	    new->val = val;
+	    if(posizione == 0){
+		    L->head = new;
+            new->next = L->head;
+			L->tail->next = new;
+			L->N++;
+		}
+		if(posizione == L->N-1){
+		    L->tail = new;
+			L->tail->next = new;
+			L->N++;
+			new->next = L->head;
+		}
+	}
+	else{
+	    x->occ++;
+	}
+	
+	
+}
+
+
+typedef struct nodo *link;
+
+typedef struct{
+	int val;
+	link next, prec;
+}nodo;
+
+typedef struct{
+	link head, tail;
+	int N;
+}LIST;
+
+void purge(LIST l, int div){
+    
+	link x, toDelete;
+	
+	for(x=l->head; x!=NULL; x=x->next){
+		if(x->val % 3 != 0){
+		    toDelete = x;
+			if(x == l->head){
+			    l->head = x->next;
+				l->head->prec = x->prec;
+			}
+			else{
+			    x->prec->next = x->next;
+				x->next->prec = x->prec;
+			}
+			l->N--;
+		}
+	}
+	free(toDelete);
+}

@@ -1,0 +1,128 @@
+
+void f(int **M, int r, int c){
+
+	int **m;
+	int i, j;
+	
+	m = allocaMatrice(r, c);
+	
+	
+	liberaMatrice(m, r);
+}
+
+#define N 5;
+
+typedef struct NODE *link;
+
+typedef struct{
+	int val;
+	link child[N];
+}NODE;
+
+typedef struct{
+	link root;
+}T;
+
+int f(T t){
+
+	int lung = 0;
+	int i;
+	
+	if(t->root == NULL){
+		return NULL;
+	}
+	
+	if(t->root->val >= 0){
+		lung = 1;
+	}
+	
+	for(i=0; i<N; i++){
+		if(t->root != NULL){
+			lung += countPositiveR(t->root->child[i], 0);
+		}
+	}
+
+	return lung;
+}
+
+int countPositiveR(link node, int degree){
+
+	int nodeDeg = 0;
+	int count = 0;
+	int i;
+	
+	for(i=0; i<N; i++){
+		count = 0;
+	    if(node != NULL){
+		    nodeDeg++;
+			if(node->val >= 0){
+				count++;
+			}
+			countPositiveR(node->child[i], nodeD);
+		}
+	}
+	
+	return count;
+	
+}
+
+void distanze(int **M, int N){
+
+	int minBlocchi = MAX_BLOCCHI;
+	int *sol = (int*) calloc(N, sizeof(int));
+	
+	distanzeR(M, N, sol, 0, 0, &minBlocchi);
+	
+	free(sol);
+}
+
+void distanzeR(int **M, int N, int sol, int pos, int m, int *minM){
+    int i;
+	
+	if(pos >= N){
+	    if(m < *minM){
+		    *minM = m;
+			if(check(M, N, sol, m)){
+			    return;
+			}
+		}
+	}
+	
+	for(i=0; i<m ; i++){
+	    sol[pos] = i;
+		distanzeR(M, N, sol, pos+1, m, minM);
+	}
+	
+	sol[pos] = m;
+	distanzeR(M, N, sol, pos+1, m+1, minM);
+}
+
+if check(int **M, int N, int *sol, int m){
+    int i, j, k;
+	int flag = 0;
+	
+	for(i=0; i<m; i++){
+	    for(k=0; k<N; k++){
+		    if(sol[k] == i){
+			    for(j=k+1; j<N; j++){
+				    if(sol[j] == i){
+					    if(M[k][j] == 0){
+						    flag = 0;
+							for(f=k+1; f<N; f++){
+							    if(sol[f] == i){
+								    if(M[k][f] != 0){
+									    flag = 1;
+									}
+								}
+							}
+							if(found == 0){
+							    return 0;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return 1;
+}

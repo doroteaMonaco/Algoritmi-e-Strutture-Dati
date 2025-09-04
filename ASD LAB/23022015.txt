@@ -1,0 +1,102 @@
+void invertSequence(int *v1, int n, int *v2){
+
+	int i = 0, start = 0, end = 0;
+	
+	while(i < n){
+	    start = i;
+		while(v1[i] <= v1[i+1] && i+1 < n){
+		    i++;
+		}
+		
+		end = i;
+		
+		while(end > start){
+			v2[i] = v1[end];
+			i++;
+			end--;
+		}
+		i++
+	}
+}
+
+struct node{
+	int key;
+	struct node *left, *right;
+}
+
+void printPaths(struct node *root, int h, int *path){
+
+	if(root == NULL){
+		return;
+	}
+	
+	int i, h = 0;
+	
+	path[0] = root->key;
+	h++;
+	
+	if(root->right == NULL && root->left == NULL){
+		stampa(path, h);
+		
+	}
+	else{
+		printPaths(root->left, h, path);
+		printPaths(root->right, h, path);
+	}
+}
+
+void generaPassword(int k){
+	
+	char *sol = (char*) calloc(k, sizeof(char));
+	int usedAlfa[26] = {0};
+	int usedNum[10] = {0};
+	
+	generaPasswordR(sol, usedAlfa, usedNum, k, 0);
+	
+	free(sol);
+}
+
+void generaPasswordR(char *sol, int *uA, int *uN, int k, int pos){
+
+	if(pos == 5){
+		if(check(uA, uN, k)){
+			printf("%s\n", sol);
+		}
+		return;
+	}
+	
+	if(pos < 3){
+		for(j='A'; j<='Z'; j++){
+			sol[pos] = j;
+			uA[j-'A']++;
+			generaPasswordR(sol, uA, uN, k, pos+1);
+			uA[j-'A']--;
+		}
+	}
+	else{
+		for(j=0; j<10; j++){
+			sol[pos] = j;
+			uN[j]++;
+			generaPasswordR(sol, uA, uN, k, pos+1);
+			uN[j]--;
+		}
+	}
+}
+
+int check(int *uA, int *uN, int k){
+
+	int i;
+	
+	for(i=0; i<26; i++){
+		if(uA[i] > k){
+			return 0;
+		}
+	}
+	for(i=0; i<10; i++){
+		if(uN[i] > k){
+			return 0;
+		}
+	}
+	
+	return 1;
+}

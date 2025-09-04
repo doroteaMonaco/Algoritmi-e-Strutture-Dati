@@ -1,0 +1,199 @@
+
+int setMax(int *v, int N, int target){
+
+	int i;
+	int *sol = (int*) calloc(N, sizeof(int));
+	
+	if(algoritmoEr(v, N, target, sol, 0)){
+		for(i=0; i<N; i++){
+			if(sol[i] == 1){
+				printf("%d", v[i]);
+			}
+		}
+		return 1;
+	}
+	
+	free(sol);
+	return 0;
+}
+
+int algoritmoEr(int *v, int N, int target, int *sol, int pos){
+	
+	int i;
+	
+	if(target == 0){
+		return 1;
+	}
+	
+	if(pos >= N || target < 0){
+		return 0;
+	}
+	
+	if(algoritmoEr(v, N, target-v[pos], sol, pos+1)){
+		sol[pos] = 1;
+		return 1;
+	}
+	
+	sol[pos] = 0;
+	
+	return algoritmoEr(v, N, target, sol, pos+1);
+}
+
+
+//ESERCIZIO ZAINO
+
+typedef struct{
+	int peso;
+	int valore;
+}obj;
+
+int zaino(obj *v, int N, int quant){
+	int i, val = 0;
+	int *sol = (int*) calloc(N, sizeof(int));
+	
+	zainoR(v, N, &val, sol, 0, quant);
+	
+	return val;
+}
+
+void zainoR(obj *v, int N, int *val, int *sol, int pos, int quant){
+	
+	int valore = 0, tot = 0;
+	int i;
+	
+	if(pos >= N){
+		for(i=0; i<N; i++){
+			if(sol[i] == 1){
+				valore += v[i].valore;
+			}
+		}
+		if(valore > *val){
+			*val = valore;
+		}
+	}
+	
+	
+	if(check(sol, v, N, quant-v[pos].peso)){
+		sol[pos] = 1;
+	    zainoR(v, N, val, sol, pos+1, quant);
+		sol[pos] = 0;
+	}
+	
+	zainoR(v, N, val, sol, pos+1, quant);
+
+	
+}
+
+int check(int *sol, obj *v, int N, int q){
+	int i, tot = 0;
+	
+	for(i=0; i<N; i++){
+		if(sol[i] == 1){
+			tot += v[i].peso;
+		}
+	}
+	if(tot <= q){
+		return 1;
+	}
+	
+	return 0;
+}
+
+void permString(char *s, int len){
+
+	char *sol = (char*) calloc(len+1, sizeof(char));
+	int *mark = (int*) calloc(len, sizeof(int));
+	int i;
+	
+	for(i=0; i<len; i++){
+		mark[i] = 0;
+	}
+	
+	permR(s, len, 0, sol, mark);
+	
+	free(sol);
+	free(mark);
+}
+
+void permR(char *s, int l, int pos, char *sol, int *mark){
+
+	int i;
+	
+	if(pos >= len){
+		printf("%s", sol);
+	}
+	
+	for(i=0; i<l; i++){
+		if(mark[i] == 0){
+			mark[i] = 1;
+			sol[pos] = s[i];
+			
+		    permR(s, l, pos+1, sol, mark);
+			
+			mark[i] = 0;
+		}
+	}
+	
+}
+
+void reverse(char *s, int start, int end){
+	int len = strlen(s);
+	char tmp;
+	
+	
+	if(start >= end){
+		printf("%s", s);
+	}
+	
+	tmp = s[start];
+	s[start] = s[end];
+	s[end] = tmp;
+	
+	reverse(s, start+1, end-1);
+}
+
+int contaCifre(int n){
+	
+	if(n == 0){
+		return 0;
+	}
+	
+	return contaCifre(n % 10);
+}
+
+int cambioMonete(int *coins, int importo, int N){
+
+	int numeroMonete = 0;
+	int *sol = (int*) calloc(N, sizeof(int));
+	
+	cambioR(coins, importo, N, 0, &numeroMonete, sol);
+	
+	return numeroMonete;
+}
+
+int cambioR(int *c, int imp, int N, int pos, int *cnt, int sol){
+	
+	int cont = 0, i;
+	
+	if(pos >= N || imp < 0){
+		for(i=0; i<N; i++){
+			if(sol[i] == 1){
+				cont++;
+			}
+		}
+		if(cont > *cnt){
+			*cnt = cont;
+			return 1;
+		}
+	}
+	
+	if(cambioR(c, imp-c[pos], N, pos+1, cnt, sol)){
+		sol[pos] = 1;
+	}
+	
+	sol[pos] = 0;
+	return cambioR(c, imp, N, pos+1, cnt, sol);
+}
+
+
+

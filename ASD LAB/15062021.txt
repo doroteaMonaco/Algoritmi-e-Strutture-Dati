@@ -1,0 +1,147 @@
+
+void cercaAmiciComune(int **M, int N, int k){
+
+	int i, j, contaAmici = 0;
+	
+	for(i=0; i<N; i++){
+		for(j=i+1; j<N; j++){
+			contaAmici = 0;
+			for(t=0; t<N; t++){
+				if(M[i][t] == 1 && M[j][t] == 1){
+					contaAmici++;
+				}
+			}
+			if(contaAmici == k){
+				printf("(%d, %d)\n", i, j);
+			}
+		}
+	}
+}
+
+
+typedef struct node *link;
+typedef struct{
+	char *val;
+	link next;
+}node;
+
+typedef struct nodeL *LIST;
+typedef struct{
+	int N;
+	link head;
+}nodeL;
+
+void split(LIST l, char *str, char sep){
+	
+	int i, len = 0;
+	int N = strlen(str);
+	char *tmp = (char*) calloc(N, sizeof(char));
+	
+	l->N = 0;
+	l->head = NULL;
+	
+	for(i=0; str[i]!='\0'; i++){
+		if(str[i] != sep){
+			tmp[i] = str[i];
+			len++;
+		}
+		else{
+			tmp[i] = '\0';
+			insertLIST(l, tmp, len);
+			tmp[0] = sep;
+			len = 1;
+		}
+	}
+	
+	if(len > 0){
+		insertLIST(l, tmp, len);
+	}
+	free(tmp);
+}
+
+void insertLIST(LIST l, char *tmp, int len){
+	int i;
+	link x, new = (link) malloc(sizeof(node));
+	new->val = (char*) calloc(len, sizeof(char));
+	
+	for(i=0; i<len; i++){
+		new->str[i] = tmp[i];
+	}
+	
+	new->next = NULL;
+	
+	if(l->head == NULL){
+		l->h = new;
+		l->N++;
+	}
+	else{
+		for(x=l->head; x!=NULL; x=x->next)
+		x->next = new;
+		l->N++;
+	}
+}
+
+
+typedef struct{
+	char *s;
+	int pos;
+	int costo;
+}sub;
+
+void solve(char *start, char *end, sub *S, int nSubs){
+	int *mark = (int*) calloc(nSubs, sizeof(int));
+	int i, flag = 0, min = MAX_COSTO, costo;
+	
+	for(i=0; i<nSubs; i++){
+		mark[i] = 0;
+	}
+	
+	solveR(start, end, S, nSubs, sol, mark, 0, &flag, &min, costo);
+	
+	free(sol);
+	free(mark);
+}
+
+void solveR(char *s, char *e, sub *S, int nS, int mark, int pos, int *f, int *min, int costo){
+	
+	int i, costo;
+	char *solP;
+	
+	if(*f == 1){
+		return;
+	}
+	
+	if(pos >= nS || strcmp(end, sol) == 0){
+		*f = 1;
+		if(costo < *min){
+			*min = costo;
+		}
+			
+		return;
+	}
+	
+	for(i=0; i<nS; i++){
+		if(mark[i] == 0){
+			mark[i] = 1;
+			solP = applySub(s, S[i], strlen(s));
+			solveR(solP, e, S, nS, mark, pos+1, f, min, costo+S[i].costo);
+			mark[i] = 0;
+		}
+	}
+	
+	free(solP);
+}
+
+char *applySub(char *s, char *str, int len){
+	char *tmp = (char*) calloc(strlen(s), sizeof(char));
+	int i, j;
+	
+	for(i=str.pos, j=0; str.s[j]!='\0', j<len; i++, j++){
+		tmp[i] = str.s[j];
+	}
+	
+	return tmp;
+}
+
+
+

@@ -1,0 +1,208 @@
+
+float *wrapper(float *v, int N){
+
+	float *sol = (float*) calloc(N, sizeof(float));
+	float *bestsol = (float*) calloc(N, sizeof(float));
+	int *mark = (int*) calloc(N, sizeof(int));
+	int i;
+	float min = MAX_DIFF;
+	
+	for(i=0; i<N; i++){
+		mark[i] = 0;
+	}
+	
+	diffMinMax(v, N, sol, mark, bestsol, 0, &min)
+	
+	free(sol);
+	free(mark);
+	free(bestsol);
+	
+	return bestsol;
+}
+
+void diffMinMax(float *v, int N, float *sol, int *mark, float *bs, int pos, int *min){
+
+	int i;
+	float diff = 0.0;
+	
+	if(pos >= N){
+		diff = check(sol, N);
+		if(diff < *min){
+			*min = diff;
+		}
+		
+		for(i=0; i<N; i++){
+			bs[i] = sol[i];
+		}
+	}
+	
+	for(i=0; i<N; i++){
+		if(mark[i] == 0){
+			sol[pos] = v[i];
+			mark[i] = 1;
+			diffMinMax(v, N, sol, mark, bs, pos+1, min);
+			mark[i] =0;
+		}
+	}
+}
+
+int check(float *sol, int N, int *mark){
+
+	float max = 0.0, minimo = MAX_DIFF, saldo = 0.0;
+	int i;
+	
+	for(i=0; i<N; i++){
+		saldo += sol[i];
+	}
+	
+	if(saldo > max){
+		max = saldo;
+	}
+	if(saldo < min){
+		min = saldo;
+	}
+	
+	return max-min;
+}
+
+void solve(int *S, int nS, int *P, int nP){
+
+	int min = nS+1;
+	int *sol = (int*) calloc(nP, sizeof(int));
+	
+	algoritmoEr(S, nS, P, nP, &min, sol, 0, 0);
+	
+	free(sol);
+}
+
+void algoritmoEr(int *S, int nS, int *P, int nP, int *min, int *sol, int pos, int m){
+
+	int i;
+	
+	if(pos >= nP){
+		check(S, nS, P, nP, sol, min);
+	}
+	
+	for(i=0; i<m; i++){
+		sol[pos] = i;
+		algoritmoEr(S, nS, P, nP, min, sol, pos+1, m);
+	}
+	
+	sol[pos] = m;
+	algoritmoEr(S, nS, P, nP, min, sol, pos+1, m+1);
+}
+
+int check(int *S, int nS, int *P, int nP, int *sol, int *min){
+
+	int count = 0, i;
+	int occ[nS];
+	int *tmpS = (int*) calloc(nS, sizeof(int));
+	
+	for(i=0; i<nS; i++){
+		occ[i] = 0;
+		tmpS[i] = S[i];
+	}
+	
+	for(i=0; i<nP; i++){
+		tmp[sol[i]] -= P[i];
+		if(tmS[sol[i]] < 0) return 0;
+		occ[sol[i]]++;
+	}
+	
+	for(i=0; i<nS; i++){
+		if(occ[i] < 0) return 0;
+		count++;
+	}
+	
+	if(count < *min){
+		*min = count;
+	}
+	
+	return 1;
+}
+
+
+typedef struct{
+	char *s; 
+	int costo;
+	int pos;
+}part;
+
+void solve(char *target, part *P, int nP){
+	char *sol = (char*) calloc(strlen(target), sizeof(char));
+	int *mark = (int*) calloc(nP, sizeof(int));
+	int i, min = COSTO_MAX;
+	
+	for(i=0; i<nP; i++){
+		mark[i] = 0;
+	}
+	
+	solveR(target, P, nP, sol, mark, 0, &min);
+	
+	free(sol);
+	free(mark);
+}
+
+void solveR(char *target, part *P, int nP, char *sol, int *mark, int pos, int *min){
+
+	int len = strlen(target);
+	int i, costo = 0, max = 0, count = 0;
+	
+	if(pos >= len+1){
+		if(strcmp(target, sol) == 0){
+			costo = calcolaCosto(P, nP, mark);
+			if(costo < *min){
+				*min = costo;
+			}
+			else if(costo == *min){
+				count = conta(mark, nP);
+				if(count > max){
+					max = count;
+				}
+			}
+		}
+	}
+	
+	for(i=0; i<nP; i++){
+		sol = costruisciSol(P[i], len);
+		mark[i] = 1;
+		solveR(target, P, nP, sol, mark, pos+1, min);
+		mark[i] = 0;
+	}
+}
+
+char *costruisciSol(part P, int len){
+	char *tmp = (char*) calloc(len, sizeof(char));
+	int i, j;
+	
+	for(i=P.pos, j=0; P.s[j] != '\0'; i++, j++){
+		tmp[i] = P.s[j];
+	}
+	
+	return tmp;
+}
+
+int calcolaCosto(part *P, int nP, int *mark){
+
+	int i, somma = 0;
+	
+	for(i=0; i<nP; i++){
+		if(mark[i] == 1){
+			somma += P[i].costo;
+		}
+	}
+	
+	return somma;
+}
+
+int conta(int *mark, int nP){
+	int cnt = 0, i;
+	
+	for(i=0; i<nP; i++){
+		if(mark[i] == 1){
+			cnt++;
+		}
+	}
+	
+	return cnt;
+}

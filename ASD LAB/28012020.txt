@@ -1,0 +1,117 @@
+
+typedef struct{
+	int occ;
+	int val;
+}coppia;
+
+void buildAndPrint(int *V, int N, int **M, int r, int c){
+
+	coppia *c;
+	int i = 0, j = 0, count = 0;
+	
+	c = (coppia*) calloc(N/2, sizeof(coppia));
+	
+	for(i=0; i<N; i+=2){
+		for(j=0; j<V[i]; j++){
+			M[count/c][count%c] = V[i+1];
+			count++;
+		}
+	}
+	
+	
+}
+
+typedef struct node *link;
+
+typedef struct{
+	int item;
+	link left;
+	link right;
+}node;
+
+link NEW(int chiave, link left, link right){
+	link x = (link) malloc(sizeof(node));
+	
+	x->item = chiave;
+	x->left = left;ù
+	x->right = right;
+	
+	return x;
+}
+
+link buildTree(int *inorder, int *preorder, int N){
+	
+	int i;
+	return buildTreeR(inorder, preorder, 0, N, &i);
+}
+
+link buildTreeR(int *in, int *pre, int l, int r, int *i){
+	
+	link root;
+	int trovato = 0, j;
+	
+	if(l > r){
+		return NULL;
+	}
+	if(l == r){
+		root = NEW(pre[*i], NULL, NULL);
+		(*i)++;
+		return root;
+	}
+	
+	for(j=l; j<r && !trovato; j++){
+		if(pre[*i] == in[*i]){
+			trovato = 1;
+			root = NEW(pre[*i], NULL, NULL);
+			(*i)++;
+			root->left = buildTreeR(in, pre, l, j-1, i);
+			root->right = buildTreeR(in, pre, j+1, r, i);
+		}
+	}
+	
+	return root;
+}
+
+int resto(int r, int n, int *val, int *disp){
+
+	int *sol = (int*) calloc(n, sizeof(int));
+	int min = MAX_RESTO;
+	
+	restoR(r, n, val, disp, sol, &min, 0);
+	
+	return min;
+}
+
+void restoR(int r, int n, int *val, int *disp, int *sol, int *min, int pos){
+	int i, count = 0, somma = 0;
+	
+	if(pos >= n){
+		count = conta(sol, n);
+		if(count < *min){
+			*min = count;
+		}
+	}
+	
+	for(i=0; i<n; i++){
+		if(disp[i] > 0 && somma + val[i] <= r){
+			sol[i]++;
+			disp[i]--;
+			restoR(r, n, val, disp, sol, min, pos+1);
+			sol[i]--;
+			disp[i]++;
+		}
+	}
+	
+}
+
+int conta(int *sol, int n){
+
+	int cnt = 0;
+	int i;
+	
+	for(i=0; i<n; i++){
+		cnt += sol[i];
+	}
+	
+	return cnt;
+}

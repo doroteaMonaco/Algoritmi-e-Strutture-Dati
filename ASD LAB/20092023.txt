@@ -1,0 +1,129 @@
+
+void f(int **M, int r, int c, int k){
+
+	int **M1 = (int**) calloc(r, szieof(int*));
+	int i, j, t;
+	
+	for(i=0; i<r; i++){
+		M[i] = (int*) calloc(c, sizeof(int));
+		for(j=0; j<c; j++){
+		    Mi[i][j] = 0;
+		}
+	}
+	
+	for(i=0; i<r-k; i++){
+		for(j=0; j<c-k; j++){
+			int sum = 0;
+			for(t=0; t<=k; t++){
+				if(j-t >= 0){
+					sum += M[i][j-t];
+				}
+				if(j+t < c){
+					sum += M[i][j+t];
+				}
+			}
+			
+			for(t=0; t<=k; t++){
+				if(i-t >= 0){
+					sum += M[i-t][j];
+				}
+				if(i+t < r){
+					sum += M[i+t][j];
+				}
+			}
+			M1[i][j] = sum;
+		}
+	}
+	
+	for(i=0; i<r; i++){
+		free(M[i]);
+	}
+	free(M);
+	
+}
+
+#ifndef LIST_H
+#define LIST_H
+
+
+typedef struct NODE *link;
+typedef struct{
+	char c;
+	link next, prec;
+}NODE;
+
+typedef struct{
+	link head, tail;
+	int N;
+}LIST;
+
+LIST createList(link h);
+void f(LIST l, int k);
+
+#endif
+
+#include LIST.h
+
+LIST createList(link h){
+
+	LIST l = (LIST) malloc(sizeof(LIST));
+	
+	if(h == NULL){
+		return NULL;
+	}
+	
+	l->head = h;
+	l->N = 0;
+	
+	return l;
+}
+
+void f(LIST l, int k){
+
+	link x;
+	
+	if(l->head == NULL){
+		return;
+	}
+	
+	link current = (link) malloc(sizeof(NODE));
+	link group = (link) malloc(sizeof(NODE));
+	link toDelete = (link) malloc(sizeof(NODE));
+	int count = 0;
+	
+	current = l->head;
+	
+	while(current != NULL){
+		group = current;
+		count = 1;
+		
+		while(current->next != NULL && current->c == current->next->c){
+			count++;
+			current = current->next;
+		}
+		
+		if(count >= k){
+			link tmp = group->next;
+			for(i=1; i<count; i++){
+				toDelete = tmp;
+				tmp = tmp->next;
+				
+				if(toDelete->prec != NULL){
+					toDelete->prec->next = toDelete->next;
+				}
+				if(toDelete->next != NULL){
+					toDelete->next->prec = toDelete->prec;
+				}
+				if(toDelete == l->tail){
+					l->tail = toDelete->prec;
+				}
+			}
+			
+			group->next = tmp;
+		}
+		
+		current = current->next;
+	}
+	
+}
+

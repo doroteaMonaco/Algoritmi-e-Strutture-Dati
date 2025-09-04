@@ -1,0 +1,112 @@
+
+void change(int **M, int r, int c){
+
+	int i, j, k, t;
+	int riga[r], colonna[c];
+	
+	for(i=0; i<r; i++){
+		riga[i] = 0;
+	}
+	
+	for(j=0; j<c; j++){
+		colonna[j] = 0;
+	}
+	
+	for(i=0; i<r; i++){
+	    for(j=0; j<c; j++){
+		    if(M[i][j] % 3 == 0){
+			    riga[i] = 1;
+				colonna[j] = 1;
+			}
+		}
+	}
+	
+	for(i=0; i<r; i++){
+		for(j=0; j<c; j++){
+			if(riga[i] == 1 || colonna[j] == 1){
+				M[i][j] = 3;
+			}
+		}
+	}
+	
+}
+
+typedef struct node *link;
+typedef struct{
+	int val;
+	link next;
+}node;
+
+typedef struct nodeL *LIST;
+typedef struct{
+	int N;
+	link head;
+}nodeL;
+
+void f(LIST l, int *v, int N){
+
+	int i;
+	LIST x, p;
+	
+	for(x=l->head, p=NULL; x!=NULL; x=x->next, p=x){
+		for(i=0; i<N; i++){
+			if(x->val != v[i]){
+				if(p == NULL){
+					l->head = x->next;
+				}
+				else{
+					p->next = x->next;
+				}
+				l->N--;
+			}
+		}
+	}
+	
+}
+
+void solve(char *str, char **dict, int n, int s){
+	
+	char *sol = (char*) calloc(strlen(str), sizeof(char));
+	int mark[n] = {0};
+	
+	solveR(str, dict, n, s, sol, mark, 0);
+	
+	free(sol);
+}
+
+void solveR(char *str, char **dict, int n, int s, char *sol, int *mark, int pos){
+    int i, count;
+	
+	if(pos >= n){
+		if(strcmp(str, sol) == 0){
+			count = contaDiverse(mark, dict, n);
+			if(count >= s){
+				printf("s->%d, %s\n", count, sol);
+			}
+		}
+	}
+	
+	for(i=0; i<n; i++){
+		mark[i] = 1;
+		sol[pos] = dict[i];
+		solveR(str, dict, n, s, sol, mark, pos+1);
+		mark[i] = 0;
+	}
+}
+
+int contaDiverse(int *mark, char **dict, int n){
+	int conta = 0;
+	int used[n] = {0};
+	
+	for(i=0; i<n; i++){
+		used[dict[mark[i]]]++;
+	}
+	
+	for(i=0; i<n; i++){
+		if(used[i] == 1){
+			conta++;
+		}
+	}
+	
+	return conta;
+}

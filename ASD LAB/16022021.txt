@@ -1,0 +1,176 @@
+int f(int **M, int r, int c){
+
+	int i, j, dim = 2;
+	int max = 0, somma = 0;
+	int contaSottoMatrici = 0;
+	
+	ricercaMassimo(M, r, c, &max);
+	
+	while(dim<r && dim<c){
+		for(i=0; i<r-dim; i++){
+			for(j=0; j<c-dim; j++){
+				for(k=i; k<dim; k++){
+					for(t=j; t<dim; t++){
+						somma += M[k][t];
+					}
+				}
+				if(somma < max){
+					contaSottoMatrici++;
+				}
+				else{
+					somma = 0;
+				}
+			}
+		}
+		dim++;
+	}
+	
+	return contaSottoMatrici;
+}
+
+void ricercaMassimo(int **M, int r, int c, int *max){
+    int i, j;
+	
+	for(i=0; i<r; i++){
+	    for(j=0; j<c; j++){
+		    if(M[i][j] > *max){
+				*max = M[i][j];
+			}
+		}
+	}
+}
+
+typedef struct node *link;
+
+typedef struct{
+	int val;
+	link next;
+}node;
+
+typedef struct nodeL *LIST;
+
+typedef struct{
+	int N;
+	link head;
+}nodeL;
+
+LIST *split(LIST l, int *n){
+
+	link x, pred;
+	LIST *v = (LIST*) calloc(*n, sizeof(nodeL));
+	int i = 0;
+	
+	for(x=l->head; x!=NULL; x=x->next){
+		if(x->val % 2 == 0){
+			if(x->next->val % 2 == 0){
+				insertLIST(v[i], x->val);
+			}
+			else{
+				i++;
+			}
+		}
+		else if(x->val % 2 != 0){
+			if(x->next->val % 2 != 0){
+				insertLIST(v[i], x->val);
+			}
+			else{
+				i++;
+			}
+		}
+	}
+	
+	*n = i;
+	
+	free(v);
+	return v;
+}
+
+void insertLIST(LIST l, int val){
+
+	link x, y;
+	
+	x->val = val;
+	x->next = NULL;
+	
+	if(l->head == NULL){
+		l->head = x;
+	}
+	else{
+		for(y=l->head; y!=NULL; y=y->next);
+		y->next = x;
+	}
+	l->N++;
+	
+}
+
+void solve(char *start, char *end, char **dict, int n, int k){
+
+	int *sol = (int*) calloc(n, sizeof(int));
+	int *mark = (int*) calloc(n, sizeof(int));
+	int i, flag = 0;
+	
+	for(i=0; i<n; i++){
+		mark[i] = 0;
+		sol[i] = -1;
+	}
+	
+	solveR(start, end, dict, n, k, sol, mark, &flag, 0);
+	
+	free(sol);
+	free(mark);
+}
+
+void solveR(char *s, char *e, char **d, int n, int k, int *sol, int *mark, int *f, int pos){
+	int i;
+	
+	if(*f == 1){
+		return;
+	}
+	
+	if(pos >= n && strcmp(d[sol[pos-1]], e) == 0){
+		if(check(s, e, d, n, k, sol, pos)){ 
+		   *f = 1;
+		}
+	}
+	
+	for(i=0; i<n; i++){
+		if(mark[i] == 0 && diff(d[sol[pos-1]], d[i])){
+			mark[i] = 1;
+			sol[pos] = i;
+			solveR(s, e, d, n, k, sol, mark, f, pos+1);
+			mark[i] = 0;
+		}
+	}
+}
+
+ind diff(char *a, char *b){
+	int i, cnt = 0;
+	for(i=0; i<strlen(a); i++){
+		if(a[i] != b[i]){
+			cnt++;
+		}
+		if(cnt > 1) return 0;
+	}
+	
+	return 1;
+}
+
+int check(char *s, char *e, char **d, int n, int k, int *sol, int pos){
+	if(strcmp(dict[sol[0]], start) != 0 || strcmp(dict[sol[pos-1]], end) != 0){
+	    return 0;
+	}
+	
+	int changes[26] = {0};
+	int i, j;
+	
+	for(i=0; i<pos-1; i++){
+		for(j=0; dict[sol[i]][j]!='/0'; j++){
+			changes[j]++;
+			if(changes[j] > 1){
+				return 0;
+			}
+		}
+	}
+	
+	return 1;
+}

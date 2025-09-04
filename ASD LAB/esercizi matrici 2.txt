@@ -1,0 +1,83 @@
+
+int conta(char **m, int n, int m, char *s){
+
+	int count = 0;
+	int i, j, k = 0;
+	int lens = strlen(s);
+	
+	for(i=0; i<n; i++){
+		for(j=0; j<m-lens; j++){  //CONTROLLO COLONNE
+			for(k=0; k<lens; k++){
+				if(m[i][j+k] != s[k]){
+					break;
+				}
+				count++;
+			}
+		}
+	}
+	
+	for(j=0; j<m; j++){
+		for(i=0; i<n-lens; i++){  //CONTROLLO RIGHE
+			for(k=0; k<lens; k++){
+				if(m[i][j+k] != s[k]){
+					break;
+				}
+				count++;
+			}
+		}
+	}
+	
+	return count;
+}
+
+int f(int **M, int r, int c){
+	int max, i, j, count = 0, size;
+	
+	max = ricercaMassimo(M, r, c);
+	
+	for(i=0; i<r; i++){
+	    for(j=0; j<c; j++){
+		    if(r-i < c-j){
+				size = r-i;
+			}
+			else{
+				size = c-j;
+			}
+			count += check(M, i, j, size, max);
+		}
+	}
+	
+	return count;
+}
+
+int check(int **M , int startI, int startJ, int size, int max){
+	int i, j , sum = 0;
+	
+	for(i=startI; i<startI+size; i++){
+		for(j=startJ; j<startJ+size; j++){
+			sum += M[i][j];
+		}
+	}
+	
+	if(sum < max){
+		return 1;
+	}
+	
+	return 0;
+}
+
+int ricercaMassimo(int **M, int r, int c
+
+	int i, j, max = 0;
+	
+	for(i=0; i<r; i++){
+		for(j=0; j<c; j++){
+		    if(M[i][j] > max){
+				max = M[i][j];
+			}
+		}
+	}
+	
+	return max;
+}
+

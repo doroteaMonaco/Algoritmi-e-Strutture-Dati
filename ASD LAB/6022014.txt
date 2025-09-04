@@ -1,0 +1,137 @@
+
+
+int *merge3(int *a, int *b, int *c, int na, int nb, int nc){
+
+    int dim = na + nb + nc;
+	int *V = (int*) calloc(dim, sizeof(int));
+	
+	int i = 0, j = 0, k = 0;
+	int r = -1;
+	int va, vb, vc;
+	
+	while(i < na || j < nb || k < nc){
+	    va = a[i];
+		vb = b[j];
+		vc = c[k];
+		
+		if(va <= vb && va <= vc){
+		    V[r++] = va;
+			i++;
+		}
+		else if(vb <= va && vb <= vc){
+		    V[r++] = vb;
+			j++;
+		}
+		else if(vc <= va && vc <= vb){
+		    V[r++] = vc;
+			k++;
+		}
+	}
+	
+	return V;
+
+}
+
+
+#define MAX 20
+
+typedef struct nodo{
+    char nome[MAX];
+	char cognome[MAX];
+	struct nodo *next;
+}nodo_t;
+
+typedef struct nodo_t *lista_t;
+
+int inserisciInOrdine(lista_t *lista, char *cognome, char *nome){
+
+    int i;
+	lista_t x, p;
+	lista_t new = (lista_t) malloc(sizeof(nodo_t));
+	
+	new->nome = (char*) calloc(strlen(nome), sizeof(char));
+	new->cognome = (char*) calloc(strlen(cognome), sizeof(char));
+	
+	strcpy(new->nome, nome);
+	strcpy(new->cognome, cognome);
+	new->next = NULL;
+	
+	for(x=*lista, p=NULL; x!=NULL && strcmp(x->cognome, cognome) <= 0; p=x, x=x->next);
+	
+	while(strcmp(new->cognome, x->cognome) == 0){
+	    if(strcmp(new->nome, x->nome) > 0){
+		    x = x->next;
+		}
+		else if(strcmp(new->nome, x->nome) == 0){
+		    return 0;
+		}
+	}
+	
+	new->next = x;
+	if(p != NULL){
+		p->next = new;
+	}
+	else{
+	    *lista = new;
+	}
+	
+	return 1;
+}
+
+
+void wrapper(float *v, int n){
+	
+	float *sol = (float*) calloc(n, sizeof(float));
+	float min = MAX_DIFF;
+	int *mark = (int*) calloc(n, sizeof(int));
+	
+	diffMinMax(v, n, sol, mark, &min, 0);
+	
+	free(sol);
+	free(mark);
+}
+
+void diffMinMax(float *v, int n, float *sol, int *mark, int *min, int pos){
+    int i;
+	float diff = 0.0;
+	
+	if(pos >= n){
+	    diff = calcolaDiff(sol, n);
+		if(diff < *min){
+			*min = diff;
+		}
+		for(i=0; i<n; i++){ 
+		    printf("%d", sol);
+		}
+		
+		return;
+	}
+	
+	for(i=0; i<n; i++){
+	    if(mark[i] == 0){
+		    mark[i] = 1;
+			sol[pos] = v[i];
+			diffMinMax(v, n, sol, mark, min, pos+1);
+			mark[i] = 0;
+		}
+	}
+}
+
+float calcolaDiff(float *sol, int n){
+	int i;
+	float min = MAX_DIFF, max = 0.0, saldo = 0.0;
+	
+	for(i=0; i<n; i++){
+	
+	    saldo += sol[i];
+		if(saldo < min){
+			min = saldo;
+		}
+		if(saldo > max){
+		    max = saldo;
+		}
+	}
+	
+	return max-min;
+	
+}

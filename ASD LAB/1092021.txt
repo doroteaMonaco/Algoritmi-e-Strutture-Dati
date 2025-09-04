@@ -1,0 +1,133 @@
+
+
+void f(int *v1, int d1, int *v2, int d2){
+
+	int **M, r, c, i, j;
+	r = d1;
+	c = d2;
+	
+	allocaMatrice(M, r, c);
+	
+	for(i=0; i<r; i++){
+		for(j=0; j<c; j++){
+			M[i][j] = v1[i]*v2[j];
+		}
+	}
+	
+	liberaMatrice(M, r);
+
+}
+
+void allocaMatrice(int **M, int r, int c){
+	int i, j;
+	
+	M = (int**) calloc(r, sizeof(int*));
+	for(i=0; i<r; i++){
+		M[i] = (int*) calloc(c, sizeof(int));
+		for(j=0; j<c; j++){
+			M[i][j] = 0;
+		}
+	}
+}
+
+void liberaMatrice(int **M, int r){
+	int i;
+	
+	for(i=0; i<r; i++){
+		free(M[i]);
+	}
+	free(M);
+}
+
+typedef struct node *link;
+typedef struct{
+	int val;
+	link next, pre;
+}node;
+
+typedef struct{
+	int N;
+	link head, tail;
+}LIST;
+
+void purge(LIST l, int div){
+	
+	link x, d;
+	
+	for(x=l->head; x!=NULL; x=x->next){
+		if(x->val % div != 0){
+			d = x;
+			if(x == l->head){
+				l->h = x->next;
+				l->h->pre = NULL;
+			}
+			else{
+				x->next->pre = x->pre;
+				x->pre->next = x->next;
+			}
+			l->N--;
+		}
+	}
+
+}
+
+typedef struct{
+	char *s;
+	int costo, pos;
+}part;
+
+void solve(char *target, part *P, int nP){
+
+	char *sol = (char*) calloc(strlen(target), sizeof(char));
+	int *mark = (int*) calloc(nP, sizeof(int));
+	int min = MAX_COSTO, flag = 0, costo = 0, i;
+	
+	for(i=0; i<nP; i++){
+		mark[i] = 0;
+	}
+	
+	solveR(target, P, nP, sol, mark, &min, &flag, 0, costo);
+	
+	free(sol);
+	free(mark);
+}
+
+void solveR(char *t, part *P, int nP, char *sol, int *mark, int *min, int *f, int pos, int costo){
+    int i;
+	
+	if(*f == 1){
+		return;
+	}
+	
+	if(pos >= nP || strcmp(t, sol) == 0){
+		if(strcmp(t, sol) == 0){
+			*f = 1;
+			if(costo < *min){
+				*min = costo;
+			}
+		}
+		return;
+	}
+	
+	for(i=0; i<nP; i++){
+		if(mark[i] == 0){
+			mark[i] = 1;
+			sol = costruisci(P[i], strlen(target));
+			solveR(t, P, nP, sol, mark, min, f, pos+1, costo+P[i].costo);
+			mark[i] = 0;
+		}
+	}
+
+}
+
+char *costruisci(part P, int len){
+
+	char *tmp = (char*) calloc(len, sizeof(char));
+	int i, j;
+	
+	for(i=P.pos, j=0; P.s[j]!='\0'; i++, j++){
+		tmp[i] = P.s[j];
+	}
+	
+	return tmp;
+}

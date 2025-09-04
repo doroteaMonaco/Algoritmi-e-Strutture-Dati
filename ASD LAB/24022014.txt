@@ -1,0 +1,111 @@
+
+
+void ruota(int *v, int N, int D){
+
+	int *rot = (int*) calloc(D, sizeof(int));
+	int i, j = 0;
+	
+	for(i=0; i<D; i++){
+	    rot[i] = v[N-D+i];
+	}
+	
+	for(i=N-1; i>=D; i--){
+		v[i] = v[i-D];
+	}
+	
+	for(i=0; i<D; i++){
+		v[i] = rot[i];
+	}
+	
+	free(rot);
+}
+
+typedef struct node *link;
+
+typedef struct{
+    float val;
+	int col;
+	link next;
+}node;
+
+typedef struct{
+    int NR, NC;
+	link *righe;
+}matr_t;
+
+void MATRwrite (matr_T *M, int r, int c, float val){
+
+    link new = (link) malloc(sizeof(node));
+	link x, p;
+	
+	new->val = val;
+	new->col = c;
+	new->next = NULL;
+	
+	M->righe = (link*) calloc(M->NR, sizeof(link));
+	
+	if(M->righe[r] == NULL){
+		M->righe[r] = new;
+		return;
+	}
+	
+	for(x=M->righe[r], p=NULL; x!=NULL, x->col<c; p=x, x=x->next);
+	
+	if(x == NULL){
+	    p->next = new;
+	}
+	if(p == NULL){
+	    M->righe[r] = new;
+	}
+	if(x->col == c){
+	    x->val = val;
+	}
+	else{
+	    p->next = new;
+		new->next = x;
+	}
+}
+
+void wrapper(int N){
+    
+	if(N < 5){
+	    return;
+	}
+	
+	char vocali[5] = {'A', 'E', 'I', 'O', 'U'};
+	char *sol = (char*) calloc(N, sizeof(char));
+	int used[N] = {0};
+	
+	disp_rip(N, vocali, sol, used, 0);
+	
+	free(sol);
+}
+
+void disp_rip(int N, char *voc, char *sol, int *used, int pos){
+
+    if(pos >= N){
+	    if(check(used)){
+		    printf("%s\n", sol);
+		}
+		return;
+	}
+	
+	for(i=0; i<5; i++){
+	    sol[pos] = voc[i];
+		used[i]++;
+		disp_rip(N, voc, sol, used, pos+1);
+		used[i]--;
+	}
+}
+
+if(check(int *u){
+    int i;
+	
+	for(i=0; i<5; i++){
+	    if(u[i] == 0){
+		    return 0;
+		}
+	}
+	
+	return 1;
+}

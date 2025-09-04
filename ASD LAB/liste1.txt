@@ -1,0 +1,460 @@
+
+typedef struct list *link;
+typedef struct{
+	int val;
+	link next;
+}list;
+
+void splice(list L1, list L2, int start, int num){
+
+	link h, x;
+	int i;
+	
+	for(i=0; i<start, L1->next != NULL; i++, L1=L1->next);
+	
+	for(i=0, x=L2->h; i<num, x->next != NULL; i++, x=x->next){
+		tmp = (list) malloc(sizeof(list));
+		tmp->val = L2->val;
+		tmp->next = L1->next;
+		L1->next = tmp;
+	}
+}
+
+
+typedef struct node *link;
+typedef struct{
+	int val;
+	link next;
+}node;
+
+link purgeList(link head1){
+	link head2, tail2, x;
+	int flag = 0;
+	
+	for(x=head1; x->next != NULL; x=x->next){
+		if(x->val == '('){
+			flag = 1;
+			if(head2 == NULL){
+				head2 = addTail(NULL, x->val);
+				tail2 = head2;
+			}
+			else{
+				tail2 = addTail(tail2, x->val);
+			}
+		}
+		
+		if(x->val == ')'){
+			flag = 0;
+			tail2 = addTail(tail2, x->val);
+		}
+		else if(flag == 1){
+				tail2 = addTail(tail2, '*');
+		}
+		else{
+		
+			if(head2 == NULL){
+				head2 = addTail(NULL, x->val);
+				tail2 = head2;
+			}
+			else{
+				tail2 = addTail(tail2, x->val);
+			}
+		}
+	}
+	
+	return head2;
+}
+
+link addTail(link t, int val){
+	link new = (link) malloc(sizeof(link));
+	
+	new->val = val;
+	new->next = NULL;
+	t->next = new;
+	
+	return new;
+}
+
+typedef struct node *lista;
+
+typedef struct{
+	char *nome;
+	char *cognome;
+	lista next;
+}node;
+
+#define MAXLEN 20
+
+//SE NON PRESENTE AGGIUNGO, ALTIRMENTI ORDINO SOLAMENTE
+//ORDINAMENTO PER COGNOME, O PER NOME IN CASO DI COGNOMI UGUALI
+
+int inserisciInOrdine(lista *l, char *cognome, char *nome){
+
+	lista x, p;
+	lista new = (lista) malloc(sizeof(lista));
+
+	
+	new->nome = (char*) calloc(MAXLEN, sizeof(char));
+	new->cognome = (char*) calloc(MAXLEN, sizeof(char));
+	new->next = NULL;
+	
+	strcpy(new->nome, nome);
+	strcpy(new->cognome, cognome);
+	
+	for(x=*l, p=NULL; x != NULL, strcmp(x->cognome, new->cognome) != 0; x=x->next, p=x);
+	
+	while(strcmp(new->cognome, x->cognome) == 0){
+		if(strcmp(new->nome, x->nome) > 0){
+			x = x->next;
+		}
+		else if(strcmp(new->nome, x->nome) == 0){
+			return 0;
+		}
+	}
+	
+	new->next = x;
+	if(p != NULL){
+		p->next = new;
+	}
+	else{
+		*l = new;
+	}
+	
+	return 1;
+	
+}
+
+typedef struct node *link;
+
+typedef struct{
+	float val;
+	int col;
+	link next;
+}node;
+
+typedef struct{
+	int NR, NC;
+	link *righe;
+}matr;
+
+void MATRwrite(matr *M, int r, int c, float val){
+
+	link x, p, new;
+	
+	new = (link) malloc(sizeof(node));
+	
+	new->val = val;
+	new->next = NULL;
+	new->col = c;
+	
+	if(M->righe[r] == NULL){
+		M->righe[r] = new;
+	}
+	
+	for(x=M->righe[r], p=NULL; x!=NULL, x->col < c; x=x->next, p=x);
+	
+	if(x == NULL){
+		p->next = new;
+	}
+	if(p == NULL){
+		M->righe[r] = new;
+	}
+	if(x->col == c){
+		x->val = val;
+	}
+	else{
+		p->next = new;
+		new->next = x;
+	}
+}
+
+
+typedef struct{
+	int val;
+	nodo *next;
+	nodo *prec;
+}nodo;
+
+typedef struct{
+	nodo *h;
+	nodo *t;
+}list;
+
+void list_insert(list *l, int chiave, int estremo){
+	nodo *new = (nodo*) malloc(sizeof(nodo));
+	
+	new->val = chiave;
+	new->next = NULL;
+	new->prec = NULL;
+	
+	if(l->h == NULL){
+		l->h = new;
+		l->t = new;
+	}
+	
+	if(estremo == 0){
+		l->h = new;
+		l->h->prec = new;
+		new->next = l->h;
+	}
+	else if(estremo == 1){
+		l->t = new;
+		l->t->next = new;
+		new->prec = l->t;
+	}
+}
+
+void list_display(list *l, int modo){
+	node *x;
+	
+	if(modo == 0){
+		for(x=l->h; x != NULL; x=x->next){
+			printf("%d", x->val);
+		}
+	}
+	else if(modo == 1){
+		for(x=l->t; x != NULL, x=x->prec){
+			printf("%d", x->val);
+		}
+	}
+}
+
+typedef struct node *link;
+typedef struct{
+	char *val;
+	link next;
+}node;
+
+node *splitStr(char *s){
+
+	int len = strlen(s);
+	link h;
+	int N = 2, i, j = 0;
+	char *new = (char*) calloc(N, sizeof(char));
+	
+	for(i=0; s[i] != '\0'; i++){
+		if(s[i] == '.'){
+			new[j] = '/0';
+			h = addNode(new,  h);
+			j = 0;
+			N = 2;
+		}
+		else{
+		
+			if(j == N-1){
+				new = (char*) realloc(N*N*sizeof(char));
+			}
+			
+			new[j] = s[i];
+			j++;
+		}
+	}
+	
+	free(new);
+	return h;
+}
+
+link addNode(char *new, link h){
+
+	if(h == NULL){
+		h = (link) malloc(sizeof(node));
+		strcpy(h->val, new);
+		h->next = NULL;
+		return h;
+	}
+	
+	link x = (link) malloc(sizeof(node));
+	x->s = (char*) calloc(strlen(new), sizeof(char));
+	x->next = h;
+	strcpy(x->val, str);
+	return x;
+}
+
+typedef struct node *link;
+
+typedef struct{
+	int val;
+	link next;
+}node;
+
+typedef struct{
+	int N;
+	link h;
+}list;
+
+void swap(list L, int k){
+
+	link x, y, i;
+	link tmp;
+	
+	for(x=L->h, i=0; x != NULL && i<k; x=x->next, i++);
+	for(y=L->h, i=0; y != NULL && i<L->N-k; y=y->next, i++);
+	
+	tmp = x->val;
+	x->val = y->val;
+	y->val = tmp;
+	
+}
+
+typedef struct node *link;
+
+typedef struct{
+	int n1, n2;
+	int prod;
+	link next;
+}node;
+
+typedef struct{
+	int N;
+	link h;
+}list;
+
+list prodCart(int *v1, int *v2, int d1, int d2){
+
+	list *newL = (list*) malloc(sizeof(list));
+	newL->N = 0;
+	int i, j;
+	
+	for(i=0; i<d1; i++){
+		for(j=0; j<d2; j++){
+			newL->h = addNode(v1[i], v2[j], newL->h);
+			newL->N++;
+		}
+	}
+	
+	return newL;
+}
+
+link addNode(int n1, int n2, link h){
+
+	link new = (link) malloc(sizeof(link));
+	link x, p;
+	new->n1 = n1;
+	new->n2 = n2;
+	new->next = NULL;
+	new->prod = n1*n2;
+	
+	if(h == NULL){
+		return new;
+	}
+	
+	if(new->prod > h->prod){
+		new->next = h;
+		return new;
+	}
+	
+	for(x=h, p=NULL; x != NULL, x->prod < new->prod; x=x->next, p=x);
+	p->next = new;
+	new->next = x;
+	return h;
+}
+
+typedef struct node *link;
+typedef struct{
+	int val, occ;
+	link next;
+}node;
+
+typedef struct{
+	int N;
+	link head, tail;
+}list;
+
+void LISTinsert(list L, int posizione, int val){
+
+	link new = (link) malloc(sizeof(node));
+	link x, p;
+	int i = 0;
+	
+	if(L->head == NULL){
+		new->val = val;
+		new->occ = 0;
+		new->next = NULL;
+		L->head = new;
+		L->tail = new;
+		L->N = 0;
+	}
+	
+	for(x=L->head, p=NULL; x != NULL, x->val != new->val; x=x->next, p=x);
+	
+	if(x == L->head){
+		if(posizione == 0){
+			L->head = new;
+			new->next = L->head;
+			L->tail->next = new;
+			L->N++;
+		}
+		else if(posizione == L->N-1){
+			L->tail = new;
+			new->next = L->tail;
+			L->N++;
+			L->tail->next = L->head;
+		}
+		else{
+			for(x=L->head, p=NULL, i=0; x!=NULL, i<posizione; x=x->next, p=x, i++);
+			new->next = x;
+			p->next = new;
+			L->N++;
+		}
+	}
+	else{
+		x->occ++;
+	}
+	
+}
+
+typedef struct node *link;
+
+typedef struct{
+	int i;
+	float wi;
+	link *sA;
+	int N;
+}node;
+
+int maxSum(link root, float *maxwt){
+	int maxSum = 0, i, id;
+	
+	for(i=0; i<root->N; i++){
+		maxSum = 0;
+		maxSum = maxSumR(root->sA[i]);
+		if(maxSum > *maxwt){
+			*maxwt = maxSum;
+			id = root->sA[i]->i;
+		}
+	}
+	return id;	
+}
+
+int maxSumR(link s){
+
+	float sum = s->wi;
+	int i;
+	
+	for(i=0; i<s->N; i++){
+		sum += maxSumR(s->sA[i]);
+	}
+	
+	return sum;
+	
+}
+
+typedef struct node *link;
+
+typedef struct{
+	char *cognome;
+	char *nome;
+	int voto;
+	link r, l;
+}node;
+
+void display(link root){
+	if(root == NULL){
+		return;
+	}
+	
+	printf("%s %s: %d\n", root->cognome, root->nome, root->voto);
+	display(root->l);
+	display(root->r);
+}
+

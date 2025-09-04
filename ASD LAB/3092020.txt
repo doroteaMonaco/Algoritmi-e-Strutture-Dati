@@ -1,0 +1,199 @@
+
+typedef struct{
+	char *sceltaA;
+	char *sceltaB;
+}coppia;
+
+coppia mySum(int **A, int nA, int **B, int nB){
+	
+	//i riga A
+	//j colonna A
+	//k riga B
+	//t colonna B
+	
+	int i= 0, j = 0, k = 0, t = 0, max1 = 0, max2 = 0, maxG = 0;
+	coppia C;
+	char *A, *B;
+	int rA[nA] = {0}, cA[nA] = {0}, rb[nB] = {0}, cb[nB] = {0};
+	
+	for(i=0; i<nA; i++){
+		for(j=0; j<nA; j++){
+			rA[i] += A[i][j];
+			cA[i] += A[j][i];
+		}
+	}
+	
+	for(k=0; k<nB; k++){
+		for(t=0; t<nB; t++){
+			rB[k] += B[k][t];
+			cB[k] += B[t][k];
+		}
+	}
+	
+	for(i=0; i<nA; i++){
+		for(k=0; k<nB; k++){
+			max1 = max(rA[i]+rB[k], cA[i]+cB[k], &c1);
+			max2 = max(rA[i]+cB[k], cA[i]+rB[k], &c2);
+			if(max1 > maxG){
+				maxG = max1;
+				if(c1 == 0){
+					A[0] = 'r';
+					A[1] = (char)i;
+					C.sceltaA = A;
+					B[0] = 'r';
+					B[1] = (char)k;
+					C.sceltaB = B;
+				}
+				else{
+					A[0] = 'c';
+					A[1] = (char)i;
+					C.sceltaA = A;
+					B[0] = 'c';
+					B[1] = (char)k;
+					C.sceltaB = B;
+				}
+			}
+			if(max2 > maxG){
+				maxG = max2;
+				if(c1 == 0){
+					A[0] = 'r';
+					A[1] = (char)i;
+					C.sceltaA = A;
+					B[0] = 'c';
+					B[1] = (char)k;
+					C.sceltaB = B;
+				}
+				else{
+					A[0] = 'c';
+					A[1] = (char)i;
+					C.sceltaA = A;
+					B[0] = 'r';
+					B[1] = (char)k;
+					C.sceltaB = B;
+				}
+			}
+		}
+	}	
+	
+	return coppia;
+}
+
+int max(int a, int b, int *c){
+	
+	if(a > b){
+		*c = 0;
+		return a;
+	}
+	
+	*c = 1
+	return b;
+}
+
+
+typedef struct node *link;
+
+typedef struct{
+	int val, occ;
+	link head;
+}node;
+
+typedef struct{
+	int N;
+	link head, tail;
+}list;
+
+void LISTinsert(list L, int posizione, int val){
+	
+	link x, p, new = (link) malloc(sizeof(node));
+	int i;
+	
+	if(L->head == NULL){
+		new->val = val;
+		new->next = NULL;
+		new->occ = 0;
+		L->N = 0;
+		L->head = new;
+		L->tail = new;
+	}
+	
+	for(x=L->head->next, p=NULL; x!=L->head; x->val != val; x=x->next, p=x);
+	
+	if(x == L->head){
+		if(posizione == 0){
+			new->next = L->head;
+			L->head = new;
+			L->tail->next = new;
+			L->N++;
+		}
+		else if(posizione == L->N-1){
+			new->next = L->head;
+			L->tail->next = new;
+			L->tail = new;
+			L->N++;
+		}
+		else{
+			for(x=L->head, p=NULL, i=0; i!=posizione, x!=NULL; x=x->next, p=x, i++);
+			p->next = new;
+			new->next = x;
+			L->N++;
+		}
+	}
+	else{
+		x->occ++;
+	}
+}
+
+void solve(int *S, int nS, int *P, int nP){
+
+	int *sol = (int*) calloc(nP, sizeof(int));
+	int min = MAX_SALE;
+	
+	solveR(S, nS, P, nP, sol, &min, 0, 0);
+	
+	free(sol);
+}
+
+void solveR(int *S, int nS, int *P, int nP, int *sol, int *min, int pos, int m){
+
+	int i;
+	
+	if(pos >= nP){
+		if(check(sol, S, nS, P, nP)){
+			return;
+		}
+	}
+	
+	for(i=0; i<m; i++){
+		sol[pos] = i;
+		solveR(S, nS, P, nP, sol, min, pos+1, m);
+	}
+	
+	sol[pos] = m;
+	solveR(S, nS, P, nP, sol, min, pos+1, m+1);
+}
+
+int check(int *sol, int *S, int nS, int *P, int nS){
+	
+	int *tmpS = (int*) calloc(nS, sizeof(int));
+	int i, countS = 0;
+	
+	for(i=0; i<nS; i++){
+		tmpS[i] = S[i];
+	}
+	
+	for(i=0; i<nP; i++){
+		tmpS[sol[i]] -= P[i];
+		if(tmpS[sol[i]] == 0){
+			countS++;
+		}
+		else if(tmpS[sol[i]] < 0){
+			return 0;
+		}
+	}
+	
+	if(countS < *min){
+		*min = countS;
+	}
+	
+	return 1;
+}

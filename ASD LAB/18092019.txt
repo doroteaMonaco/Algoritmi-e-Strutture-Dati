@@ -1,0 +1,151 @@
+
+
+int findBound(int *V, int N, int *lp, int *rp);
+void dec(int *V, int l, int r);
+
+void f(int *V, int N){
+	int l, r, i;
+	
+	while(findBound(V, N, &l, &r)){
+		dec(V, l, r);
+	}
+}
+
+typedef struct nodeT *linkT;
+typedef struct nodeL *linkL;
+
+typedef struct{
+	char key[MAXC];
+	linkT right, left;
+}nodeT;
+
+typedef struct{
+	char key[MAXC];
+	linkL next;
+}nodeL;
+
+linkL tree2List(likT root, int visit){
+
+	linkL newL = (linkL) malloc(sizeof(nodeL));
+	
+	treeR(root, visit, &newL);
+	
+	return newL;
+}
+
+void treeR(linkL r, int v, linkL *nL){
+	
+	if(r == NULL) return;
+	
+	if(visit == 1){
+		treeR(r->left, v, nL);
+		*nL = insert(r->key, *nL);
+		treeR(r->right, v, nL);
+	}
+	else if(visit == 2){
+		*nL = insert(r->key, *nL);
+		treeR(r->left, v, nL);
+		treeR(r->right, v, nL);
+	}
+	else if(visit == 3){
+		treeR(r->left, v, nL);
+		treeR(r->right, v, nL);
+		*nL = insert(r->key, *nL);
+	}
+}
+
+linkL insert(int key, linkL L){
+
+	linkL new = (linkL) malloc(sizeof(nodeL));
+	
+	strcpy(new->key, key);
+	new->next = NULL;
+	
+	if(L == NULL){
+		return new;
+	}
+	else{
+		linkL tmp = (linkL) malloc(sizeof(nodeL));
+		while(tmp->next != NULL){
+			tmp = tmp->next;
+		}
+		tmp->next = new;
+		return new;
+	}
+}
+
+typedef struct{
+	int v;
+	int w;
+	int wt;
+} Edge;
+
+void wrapper(Edge *edges, int nV, int nE){
+	
+	int min = MAX_PESO;
+	int *sol = (int*) calloc(nE, sizeof(int));
+	int *bestsol = (int*) calloc(nE, sizeof(int));
+	
+	grafoR(edges, nV, nE, sol, 0, &min, bestsol);
+	
+	free(sol);
+	free(bestsol);
+}
+
+void grafoR(Edge *e, int nV, int nE, int *sol, int pos, int *min, int *bs){
+
+	int i, peso = 0;
+	
+	if(pos >= nV){
+		if(check(e, nV, nE, sol)){
+			peso = calcolaPeso(e, nE, sol);
+			if(peso < *min){
+				*min = peso;
+			}
+			for(i=0; i<nE; i++){
+				bs[i] = sol[i];
+			}
+		}
+	}
+	
+	sol[pos] = 0;
+	grafoR(e, nV, nE, sol, pos+1, min, bs);
+	sol[pos] = 1;
+	grafoR(e, nV, nE, sol, pos+1, min, bs);
+	
+}
+
+int check(Edge *e, int nV, int nE, int *sol){
+	int node[nV];
+	int i, j, flag = 0;
+	
+	for(i=0; i<nV; i++){
+		node[i] = 0;
+	}
+	
+	for(j=0; j<nE; j++){
+		node[e[sol[j]]->v]++;
+		node[e[sol[j]]->w]++;
+	}
+	
+	for(i=0; i<nV; i++){
+		if(node[i] == 0){
+			flag = 1;
+		}
+	}
+	
+	return flag;
+}
+
+int calcolaPeso(Edge *e, int nE, in t *sol){
+
+	int peso = 0;
+	int i;
+	
+	for(i=0; i<nE; i++){
+		peso += e[sol[i]]->wt;
+	}
+	
+	return peso;
+}
+

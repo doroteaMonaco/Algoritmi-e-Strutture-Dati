@@ -1,0 +1,116 @@
+
+
+int maxMinDiff(int **A, int n, int m){
+
+	int i, j, maxColonna[i], somma, maxTot = 0, indexC;
+	
+	
+	for(i=0; i<m; i++){
+		maxColonna[i] = 0;
+	}
+	
+	for(i=0; i<m; i++){
+		for(j=0; j<n-1; j++){
+			somma = 0;
+			somma = abs(A[i][j] - A[i+1][j]);
+			if(somma > maxColonna[i]){
+				maxColonna[i] = somma;
+			}
+		}
+	}
+	
+	for(i=0; i<m; i++){
+		if(maxColonna[i] > max){
+			max = maxColonna[i];
+			indexC = i;
+		}
+	}
+	
+	return indexC;
+}
+
+typedef struct node *list;
+
+typedef struct{
+    int val;
+	list next;
+}node;
+
+
+
+void splice(list L1, list L2, int start, int num){
+
+	int i;
+	list x, y;
+	list new = (link) malloc(sizeof(node));
+	
+	for(i=0, x=L1->head; i<start-1, x->next != NULL; i++, x=x->next);
+	
+	for(i=0, y=L2->head; i<num, y->next != NULL; i++, y=y->next, x=x->next){
+		new->val = y->val;
+		x->next = new;
+		new->next = x;
+	}
+	
+	
+}
+
+void wrapper(int n, int m, int *lunghezze, int *prezzo){
+
+	int *sol = (int*) calloc(m, sizeof(int));
+	int min = MAX_COSTO;
+	
+	calcolaLunghezzaMaxCosto(n, m, sol, lunghezze, prezzo, 0, &min);
+	
+	free(sol);
+}
+
+void calcolaLunghezzaMaxCosto(int n, int m, int *sol, int *lung, int *pr, int pos, int *min){
+    
+	int i, costo = 0;
+	int *bestsol = (int*) calloc(m, sizeof(int));
+	
+	if(pos >= m){
+		if(check(sol, n, m, lung)){
+			costo = calcolaCosto(sol, pr, m);
+			if(costo <  *min){
+				*min = costo;
+			}
+			for(i=0; i<m; i++){
+				bestsol[i] = sol[i];
+			}
+		}
+	}
+	
+	for(i=0; i<m; i++){
+		sol[pos] = i;
+		calcolaLunghezzaMaxCosto(n, m, sol, lung, pr, pos+1, max);
+	}
+}
+
+int check(int *sol, int n, int m, int *lung){
+
+	int i, somma = 0;
+	
+	for(i=0; i<m; i++){
+		somma += lung[sol[i]];
+	}
+	
+	if(somma == n){
+		return 1;
+	}
+	
+	return 0;
+}
+
+int calcolaCosto(int *sol, int *pr, int m){
+	
+	int i, costo = 0;
+	
+	for(i=0; i<m; i++){
+		costo += pr[sol[i]];
+	}
+	
+	return costo;
+}
+
